@@ -1,0 +1,99 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../app/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+
+enum Status {
+  ACTIVE
+  INACTIVE
+}
+
+enum Role {
+  ADMIN
+  USER
+  VIEWER
+}
+
+model UserMaster {
+  id        String   @id @default(cuid())
+  name      String
+  email     String   @unique
+  avatar    String?
+  role      Role     @default(USER)
+  status    Status   @default(ACTIVE)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  documents          DocumentUpload[]
+  documentCategories DocumentCategory[]
+
+  @@map("user_master")
+}
+
+model DocumentCategory {
+  id                Int      @id @default(autoincrement())
+  document_category String   @unique
+  description       String?
+  status            Status   @default(ACTIVE)
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  createdById String     @map("created_by_id")
+  createdBy   UserMaster @relation(fields: [createdById], references: [id])
+
+  documents DocumentUpload[]
+
+  @@map("document_category")
+}
+
+model DocumentUpload {
+  id          Int      @id @default(autoincrement())
+  title       String
+  fileName    String   @map("file_name")
+  filePath    String   @map("file_path")
+  fileSize    Int      @map("file_size")
+  mimeType    String   @map("mime_type")
+  description String?
+  keywords    String[]
+  customer    String?
+  isStarred   Boolean  @default(false) @map("is_starred")
+  isTrashed   Boolean  @default(false) @map("is_trashed")
+  sharedWith  String[] @map("shared_with")
+  status      Status   @default(ACTIVE)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  categoryId  Int              @map("category_id")
+  category    DocumentCategory @relation(fields: [categoryId], references: [id])
+
+  uploadedById String     @map("uploaded_by_id")
+  uploadedBy   UserMaster @relation(fields: [uploadedById], references: [id])
+
+  @@map("document_upload")
+}
+
+model OtherCommunicator {
+  id          Int     @id @default(autoincrement())
+  name        String
+  phone       String
+  email       String  @unique
+  companyName String?
+  address     String?
+  country     String?
+  state       String?
+  district    String?
+  taluka      String?
+  city        String?
+  pincode     String?
+  status      Status  @default(ACTIVE)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@map("other_communicator")
+}
